@@ -18,6 +18,7 @@ import os
 import asyncio
 import time
 import traceback
+from forge.routes import router as forge_router
 
 # Load environment variables
 from dotenv import load_dotenv
@@ -74,6 +75,12 @@ app = FastAPI(
     title="AyuScout V2 — Command Center API",
     description="Enterprise Pharmacovigilance Ecosystem with AI Signal Detection",
     version="2.0.0"
+)
+
+app.include_router(
+    forge_router,
+    prefix="/api/forge",
+    tags=["AyuScout Forge AI"],
 )
 
 # ============================================================

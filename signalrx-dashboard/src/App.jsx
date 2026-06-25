@@ -18,53 +18,52 @@ import HelpCenter from './pages/HelpCenter'
 import AdminHelpDashboard from './pages/AdminHelpDashboard'
 import CrawlerPage from './pages/CrawlerPage'
 import HeroCinematic from './pages/HeroCinematic'
+import AyuScoutForge from './pages/AyuScoutForge'
 import { SettingsProvider } from './context/SettingsContext'
-// NOTE: DifferentiatorsShowcase and CommandCenter JSX files are kept on disk
-// but removed from routing to clean up prototype-only demo tabs.
 
 const titles = {
-  dashboard:            'Actionable Insights Dashboard',
-  'data-explorer':      'Data Explorer',
-  'trend-analysis':     'Trend Analysis',
-  alerts:               'Alerts Management',
-  reports:              'Reports',
-  notifications:        'Notifications',
-  'user-management':    'User Management',
-  projects:             'Projects',
-  'project-detail':     'Project Details',
-  settings:             'Settings',
-  'help-center':        'Help Center',
-  'admin-help':         'Admin Panel — Help Queries',
-  crawler:              'Self-Healing Agentic Crawler',
+  dashboard: 'Actionable Insights Dashboard',
+  'data-explorer': 'Data Explorer',
+  'trend-analysis': 'Trend Analysis',
+  alerts: 'Alerts Management',
+  reports: 'Reports',
+  notifications: 'Notifications',
+  'user-management': 'User Management',
+  projects: 'Projects',
+  'project-detail': 'Project Details',
+  settings: 'Settings',
+  'help-center': 'Help Center',
+  'admin-help': 'Admin Panel — Help Queries',
+  crawler: 'Self-Healing Agentic Crawler',
+  forge: 'AyuScout Forge AI',
 }
 
 const pages = {
-  dashboard:            Dashboard,
-  'data-explorer':      DataExplorer,
-  'trend-analysis':     TrendAnalysis,
-  alerts:               Alerts,
-  reports:              Reports,
-  notifications:        Notifications,
-  'user-management':    UserManagement,
-  projects:             Projects,
-  // project-detail is handled separately via ProjectDetails with projectId param
-  settings:             Settings,
-  'help-center':        HelpCenter,
-  'admin-help':         AdminHelpDashboard,
-  crawler:              CrawlerPage,
+  dashboard: Dashboard,
+  'data-explorer': DataExplorer,
+  'trend-analysis': TrendAnalysis,
+  alerts: Alerts,
+  reports: Reports,
+  notifications: Notifications,
+  'user-management': UserManagement,
+  projects: Projects,
+  settings: Settings,
+  'help-center': HelpCenter,
+  'admin-help': AdminHelpDashboard,
+  crawler: CrawlerPage,
+  forge: AyuScoutForge,
 }
 
 export default function App() {
-  const [page, setPage]               = useState('dashboard')
-  const [navParams, setNavParams]     = useState({})   // carries projectId etc.
-  const [modal, setModal]             = useState(null)
+  const [page, setPage] = useState('dashboard')
+  const [navParams, setNavParams] = useState({})
+  const [modal, setModal] = useState(null)
   const [currentUser, setCurrentUser] = useState(null)
   const [authChecked, setAuthChecked] = useState(false)
-  const [heroShown, setHeroShown]     = useState(false)
+  const [heroShown, setHeroShown] = useState(false)
 
   const isAdmin = currentUser?.role === 'admin'
 
-  // ── Restore auth from localStorage ──────────────────────────
   useEffect(() => {
     try {
       const stored = localStorage.getItem('ayuscout_user')
@@ -72,10 +71,11 @@ export default function App() {
         const u = JSON.parse(stored)
         setCurrentUser(u)
         if (u?.role === 'admin') setPage('admin-help')
-        // Resume background data polling for restored session
         useAyuStore.getState().startAutoRefresh(u?.id)
       }
-    } catch { /* ignore */ }
+    } catch {
+      // ignore
+    }
     setAuthChecked(true)
   }, [])
 
@@ -83,7 +83,6 @@ export default function App() {
     localStorage.setItem('ayuscout_user', JSON.stringify(user))
     setCurrentUser(user)
     setPage(user.role === 'admin' ? 'admin-help' : 'dashboard')
-    // Start background 30s auto-poll — keeps ALL tabs live
     useAyuStore.getState().startAutoRefresh(user?.id)
   }
 
@@ -94,7 +93,6 @@ export default function App() {
     setPage('dashboard')
   }
 
-  // Admin can only visit admin-help
   const handleNavigate = (target, params = {}) => {
     if (isAdmin && target !== 'admin-help') return
     setPage(target)
@@ -103,7 +101,6 @@ export default function App() {
 
   if (!authChecked) return null
 
-  // Cinematic intro (first load)
   if (!heroShown) {
     return <HeroCinematic onEnter={() => setHeroShown(true)} />
   }
@@ -115,7 +112,6 @@ export default function App() {
   const PageComponent = pages[page] || (isAdmin ? AdminHelpDashboard : Dashboard)
 
   return (
-    // SettingsProvider wraps everything so settings are globally available
     <SettingsProvider userId={currentUser?.id}>
       <Sidebar
         activePage={page}
@@ -123,8 +119,10 @@ export default function App() {
         currentUser={currentUser}
         onLogout={handleLogout}
       />
+
       <main className="main-content">
         <Header title={titles[page] || page} onNavigate={handleNavigate} />
+
         <div className="page-content" key={page}>
           <div className="fade-in">
             {page === 'project-detail' ? (
@@ -143,6 +141,7 @@ export default function App() {
           </div>
         </div>
       </main>
+
       {modal && <Modal {...modal} onClose={() => setModal(null)} />}
     </SettingsProvider>
   )

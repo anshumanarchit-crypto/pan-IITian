@@ -39,3 +39,5 @@ python-dotenv
 # --- Live Web Scraping (Phase 2 — Real Crawler) + FDA Service ---
 requests
 beautifulsoup4
+openai
+python-dotenv

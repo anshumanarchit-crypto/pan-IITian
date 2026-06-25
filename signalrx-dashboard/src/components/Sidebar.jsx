@@ -3,29 +3,27 @@ import {
   MdBiotech, MdDashboard, MdManageSearch, MdTrendingUp,
   MdNotificationsActive, MdAssessment, MdMarkEmailUnread,
   MdGroup, MdFolderOpen, MdSettings, MdHelpOutline,
-  MdShield, MdLogout, MdTravelExplore
+  MdShield, MdLogout, MdTravelExplore, MdScience
 } from 'react-icons/md'
 import { API_BASE } from '../config'
 
-// Role label mapping — shows the real, human-readable role
 const ROLE_LABELS = {
-  admin:          '🛡 Administrator',
-  user:           'User',
-  analyst:        'Analyst',
-  reviewer:       'Reviewer',
+  admin: '🛡 Administrator',
+  user: 'User',
+  analyst: 'Analyst',
+  reviewer: 'Reviewer',
   safety_officer: 'Safety Officer',
   'Safety Officer': 'Safety Officer',
-  'Analyst':       'Analyst',
-  'Reviewer':      'Reviewer',
-  'Admin':         '🛡 Administrator',
+  'Analyst': 'Analyst',
+  'Reviewer': 'Reviewer',
+  'Admin': '🛡 Administrator',
 }
 
 export default function Sidebar({ activePage, onNavigate, currentUser, onLogout }) {
   const isAdmin = currentUser?.role === 'admin'
 
-  // ── Dynamic badge counts ────────────────────────────────────
-  const [alertCount, setAlertCount]  = useState(0)
-  const [notifCount, setNotifCount]  = useState(0)
+  const [alertCount, setAlertCount] = useState(0)
+  const [notifCount, setNotifCount] = useState(0)
 
   const fetchCounts = useCallback(async () => {
     try {
@@ -38,62 +36,61 @@ export default function Sidebar({ activePage, onNavigate, currentUser, onLogout 
       setAlertCount(aData?.count ?? 0)
       setNotifCount(nData?.count ?? 0)
     } catch {
-      // Backend may not be ready — silently keep previous counts
+      // Backend may not be ready
     }
   }, [currentUser?.id])
 
-  // Fetch on mount and every 30 seconds
   useEffect(() => {
     fetchCounts()
     const interval = setInterval(fetchCounts, 30_000)
     return () => clearInterval(interval)
   }, [fetchCounts])
 
-  // ── Admin nav ───────────────────────────────────────────────
   const adminNav = [
     {
       label: 'ADMIN PANEL',
       items: [
         { id: 'admin-help', icon: MdShield, label: 'Help Queries', adminOnly: true },
-      ]
-    }
+      ],
+    },
   ]
 
-  // ── User nav with live badges ───────────────────────────────
   const userNav = [
     {
-      label: 'MAIN', items: [
-        { id: 'dashboard',      icon: MdDashboard,     label: 'Overview' },
-        { id: 'data-explorer',  icon: MdManageSearch,  label: 'Data Explorer' },
-        { id: 'trend-analysis', icon: MdTrendingUp,    label: 'Trend Analysis' },
-        { id: 'help-center',    icon: MdHelpOutline,   label: 'Help Center' },
-        { id: 'crawler',        icon: MdTravelExplore, label: 'Self-Heal Crawler' },
-      ]
+      label: 'MAIN',
+      items: [
+        { id: 'dashboard', icon: MdDashboard, label: 'Overview' },
+        { id: 'data-explorer', icon: MdManageSearch, label: 'Data Explorer' },
+        { id: 'trend-analysis', icon: MdTrendingUp, label: 'Trend Analysis' },
+        { id: 'forge', icon: MdScience, label: 'AyuScout Forge' },
+        { id: 'help-center', icon: MdHelpOutline, label: 'Help Center' },
+        { id: 'crawler', icon: MdTravelExplore, label: 'Self-Heal Crawler' },
+      ],
     },
     {
-      label: 'MANAGEMENT', items: [
-        { id: 'alerts',        icon: MdNotificationsActive, label: 'Alerts',        badge: alertCount },
-        { id: 'reports',       icon: MdAssessment,          label: 'Reports' },
-        { id: 'notifications', icon: MdMarkEmailUnread,     label: 'Notifications', badge: notifCount },
-      ]
+      label: 'MANAGEMENT',
+      items: [
+        { id: 'alerts', icon: MdNotificationsActive, label: 'Alerts', badge: alertCount },
+        { id: 'reports', icon: MdAssessment, label: 'Reports' },
+        { id: 'notifications', icon: MdMarkEmailUnread, label: 'Notifications', badge: notifCount },
+      ],
     },
     {
-      label: 'ADMINISTRATION', items: [
-        { id: 'user-management', icon: MdGroup,      label: 'User Management' },
-        { id: 'projects',        icon: MdFolderOpen, label: 'Projects' },
-        { id: 'settings',        icon: MdSettings,   label: 'Settings' },
-      ]
+      label: 'ADMINISTRATION',
+      items: [
+        { id: 'user-management', icon: MdGroup, label: 'User Management' },
+        { id: 'projects', icon: MdFolderOpen, label: 'Projects' },
+        { id: 'settings', icon: MdSettings, label: 'Settings' },
+      ],
     },
   ]
 
   const navSections = isAdmin ? adminNav : userNav
 
-  // Generate initials from name
   const initials = currentUser?.name
     ? currentUser.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
     : '??'
 
-  // Real role label from DB role value
   const roleLabel = ROLE_LABELS[currentUser?.role] || currentUser?.role || 'User'
 
   return (
@@ -120,10 +117,11 @@ export default function Sidebar({ activePage, onNavigate, currentUser, onLogout 
               >
                 <item.icon size={20} />
                 <span>{item.label}</span>
-                {/* Only render badge when count > 0 */}
+
                 {item.badge > 0 && (
                   <span className="nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
                 )}
+
                 {item.adminOnly && <span className="nav-admin-tag">Admin</span>}
               </div>
             ))}
@@ -136,16 +134,20 @@ export default function Sidebar({ activePage, onNavigate, currentUser, onLogout 
           <div className="user-avatar">{initials}</div>
           <div className="user-info">
             <span className="user-name">{currentUser?.name || 'User'}</span>
-            {/* Dynamic role — reads from actual DB role, not hardcoded */}
             <span className="user-role">{roleLabel}</span>
           </div>
           <button
             title="Sign out"
             onClick={onLogout}
             style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: 'rgba(255,255,255,.4)', display: 'flex', padding: 4, borderRadius: 4,
-              transition: 'color .2s'
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'rgba(255,255,255,.4)',
+              display: 'flex',
+              padding: 4,
+              borderRadius: 4,
+              transition: 'color .2s',
             }}
             onMouseEnter={e => e.currentTarget.style.color = '#EF4444'}
             onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,.4)'}
